@@ -33,3 +33,101 @@
     background: rgba(156, 163, 175, 0.6);
   }
 }
+
+/* 文章正文紧凑优雅排版 (Compact typography for article content) */
+.prose {
+  font-size: 0.95rem;
+  line-height: 1.68;
+}
+
+.prose p {
+  margin-top: 0.65rem !important;
+  margin-bottom: 0.65rem !important;
+}
+
+.prose h1 {
+  margin-top: 1.5rem !important;
+  margin-bottom: 0.65rem !important;
+  font-size: 1.45rem !important;
+  line-height: 1.3 !important;
+}
+
+.prose h2 {
+  margin-top: 1.35rem !important;
+  margin-bottom: 0.5rem !important;
+  font-size: 1.25rem !important;
+  line-height: 1.35 !important;
+  padding-bottom: 0.3rem !important;
+  border-bottom: 1px solid rgba(228, 228, 231, 0.8) !important;
+}
+:where(.dark, .dark *) .prose h2 {
+  border-bottom-color: rgba(63, 63, 70, 0.8) !important;
+}
+
+.prose h3 {
+  margin-top: 1.15rem !important;
+  margin-bottom: 0.4rem !important;
+  font-size: 1.1rem !important;
+  line-height: 1.4 !important;
+}
+
+.prose h4, .prose h5, .prose h6 {
+  margin-top: 0.9rem !important;
+  margin-bottom: 0.35rem !important;
+  font-size: 1rem !important;
+}
+
+.prose ul, .prose ol {
+  margin-top: 0.45rem !important;
+  margin-bottom: 0.45rem !important;
+  padding-left: 1.35rem !important;
+}
+
+.prose li {
+  margin-top: 0.15rem !important;
+  margin-bottom: 0.15rem !important;
+}
+
+.prose hr {
+  margin-top: 1.25rem !important;
+  margin-bottom: 1.25rem !important;
+}
+
+.prose blockquote {
+  margin-top: 0.65rem !important;
+  margin-bottom: 0.65rem !important;
+  padding: 0.35rem 0.85rem !important;
+}
+
+.prose img {
+  margin-top: 0.85rem !important;
+  margin-bottom: 0.85rem !important;
+}
+
+.prose table {
+  margin-top: 0.65rem !important;
+  margin-bottom: 0.65rem !important;
+  font-size: 0.875rem !important;
+}
+
+.prose th, .prose td {
+  padding: 0.35rem 0.65rem !important;
+}
+
+/* 消除内联 code 的前后默认反引号，并优化样式 */
+.prose :not(pre) > code {
+  font-size: 0.875em !important;
+  font-weight: 500 !important;
+  padding: 0.15rem 0.35rem !important;
+  border-radius: 0.25rem !important;
+  background-color: rgba(244, 244, 245, 0.9) !important;
+  color: rgb(39, 39, 42) !important;
+}
+:where(.dark, .dark *) .prose :not(pre) > code {
+  background-color: rgba(39, 39, 42, 0.9) !important;
+  color: rgb(228, 228, 231) !important;
+}
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+  content: "" !important;
+}

@@ -53,12 +53,12 @@ const formatDate = (isoString: string) => {
 
 <BaseLayout title={post.title} description={post.summary} currentPath={`/posts/${post.slug}`}>
   <!-- Back navigation -->
-  <div class="mb-8">
+  <div class="mb-4">
     <a
       href="/"
-      class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors group"
+      class="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors group"
     >
-      <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg class="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
       </svg>
       <span>返回文章列表</span>
@@ -67,8 +67,8 @@ const formatDate = (isoString: string) => {
 
   <article>
     <!-- Post Header -->
-    <header class="pb-8 border-b border-zinc-200/80 dark:border-zinc-800/80">
-      <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-400 dark:text-zinc-500 mb-3">
+    <header class="pb-4 border-b border-zinc-200/80 dark:border-zinc-800/80">
+      <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-400 dark:text-zinc-500 mb-2">
         <time datetime={post.createdAt}>{formatDate(post.createdAt)}</time>
 
         <span>•</span>
@@ -104,19 +104,19 @@ const formatDate = (isoString: string) => {
         )}
       </div>
 
-      <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight">
+      <h1 class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight leading-snug">
         {post.title}
       </h1>
     </header>
 
     <!-- Markdown Content Body -->
     <div
-      class="mt-8 prose prose-zinc dark:prose-invert max-w-none prose-headings:font-semibold prose-headings:tracking-tight prose-a:text-blue-600 dark:prose-a:text-blue-400 hover:prose-a:underline prose-img:rounded-xl prose-img:shadow-md leading-relaxed"
+      class="mt-5 prose prose-zinc dark:prose-invert max-w-none prose-headings:font-semibold prose-headings:tracking-tight prose-a:text-blue-600 dark:prose-a:text-blue-400 hover:prose-a:underline prose-img:rounded-xl prose-img:shadow-md"
       set:html={post.htmlContent}
     />
 
     <!-- Post Footer Links -->
-    <div class="mt-12 py-4 px-5 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200/70 dark:border-zinc-800/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
+    <div class="mt-8 py-3 px-4 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200/70 dark:border-zinc-800/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
       <div class="flex items-center gap-2">
         <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
