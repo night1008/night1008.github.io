@@ -131,12 +131,3 @@
 .prose :not(pre) > code::after {
   content: "" !important;
 }
-
-/* 重置 prose 预设的 pre 样式，完全由 shiki 和 wrapper 接管，杜绝双层背景与外层大边框 */
-.prose pre {
-  margin: 0 !important;
-  padding: 0 !important;
-  background-color: transparent !important;
-  border-radius: 0 !important;
-  border: none !important;
-}

@@ -82,64 +82,82 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || siteConfig.siteUr
 
     <!-- Dual theme Shiki Code Styling & Copy Button Style -->
     <style is:global>
-      html.dark .shiki,
-      html.dark .shiki span {
-        color: var(--shiki-dark) !important;
-        background-color: var(--shiki-dark-bg) !important;
-      }
-      html:not(.dark) .shiki,
-      html:not(.dark) .shiki span {
-        color: var(--shiki-light) !important;
-        background-color: var(--shiki-light-bg) !important;
-      }
+      /* 代码块容器 */
       .code-block-wrapper {
         position: relative;
-        margin: 0.85rem 0;
+        margin: 1.15rem 0;
       }
-      .shiki {
-        padding: 0.85rem 1rem !important;
-        border-radius: 0.5rem !important;
+
+      /* Shiki 代码块：清晰的边框、分明的背景与圆角，确保辨识度 */
+      .prose pre.shiki,
+      pre.shiki {
+        padding: 0.95rem 1.15rem !important;
+        border-radius: 0.625rem !important;
         overflow-x: auto !important;
         font-size: 0.85rem !important;
-        line-height: 1.55 !important;
-        border: 1px solid rgba(228, 228, 231, 0.8) !important;
+        line-height: 1.6 !important;
+        margin: 0 !important;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+        transition: border-color 0.2s ease, background-color 0.2s ease;
       }
+
+      /* 浅色模式代码块：经典浅灰底色 + 浅灰清晰边框 */
+      html:not(.dark) .shiki {
+        background-color: #f6f8fa !important;
+        border: 1px solid #d0d7de !important;
+        color: #1f2328 !important;
+      }
+      html:not(.dark) .shiki span {
+        color: var(--shiki-light) !important;
+      }
+
+      /* 深色模式代码块：深黑灰底色 + 清晰深灰边框 */
       html.dark .shiki {
-        border-color: rgba(63, 63, 70, 0.8) !important;
+        background-color: #161b22 !important;
+        border: 1px solid #30363d !important;
+        color: #e6edf3 !important;
       }
+      html.dark .shiki span {
+        color: var(--shiki-dark) !important;
+      }
+
+      /* 复制按钮 */
       .copy-code-btn {
         position: absolute;
         top: 0.6rem;
         right: 0.6rem;
-        padding: 0.35rem 0.6rem;
-        font-size: 0.75rem;
+        padding: 0.35rem 0.55rem;
+        font-size: 0.72rem;
         font-family: inherit;
         border-radius: 0.375rem;
-        background-color: rgba(255, 255, 255, 0.85);
+        background-color: rgba(255, 255, 255, 0.9);
         color: #4b5563;
-        border: 1px solid rgba(209, 213, 219, 0.8);
+        border: 1px solid rgba(209, 213, 219, 0.9);
         cursor: pointer;
         opacity: 0;
-        transition: opacity 0.2s, background-color 0.2s;
+        transition: opacity 0.2s, background-color 0.2s, color 0.2s;
         display: flex;
         align-items: center;
         gap: 0.3rem;
         z-index: 10;
         backdrop-filter: blur(4px);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
       }
       html.dark .copy-code-btn {
-        background-color: rgba(39, 39, 42, 0.85);
-        color: #d1d5db;
-        border-color: rgba(63, 63, 70, 0.8);
+        background-color: rgba(33, 38, 45, 0.9);
+        color: #c9d1d9;
+        border-color: rgba(48, 54, 61, 0.9);
       }
       .code-block-wrapper:hover .copy-code-btn {
         opacity: 1;
       }
       .copy-code-btn:hover {
         background-color: #f3f4f6;
+        color: #111827;
       }
       html.dark .copy-code-btn:hover {
-        background-color: #3f3f46;
+        background-color: #30363d;
+        color: #ffffff;
       }
     </style>
   </head>
