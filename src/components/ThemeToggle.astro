@@ -65,15 +65,6 @@
           localStorage.setItem('theme', isDark ? 'dark' : 'light');
           updateIcons();
 
-          // 同步切换 Utterances 评论区主题
-          const utterancesIframe = document.querySelector('iframe.utterances-frame');
-          if (utterancesIframe && utterancesIframe.contentWindow) {
-            utterancesIframe.contentWindow.postMessage(
-              { type: 'set-theme', theme: isDark ? 'github-dark' : 'github-light' },
-              'https://utteranc.es'
-            );
-          }
-
           // 同步切换 Giscus 评论区主题
           const giscusIframe = document.querySelector('iframe.giscus-frame');
           if (giscusIframe && giscusIframe.contentWindow) {
