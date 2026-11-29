@@ -1,0 +1,222 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllTags, getPosts } from '../../lib/github';
+
+const tags = await getAllTags();
+const posts = await getPosts();
+
+// 供前端客户端快速实时搜索的轻量数据源
+const searchablePosts = posts.map((p) => ({
+  number: p.number,
+  title: p.title,
+  slug: p.slug,
+  summary: p.summary,
+  date: p.createdAt.slice(0, 10),
+  tags: p.tags.map((t) => t.name),
+  isPinned: p.isPinned,
+}));
+---
+
+<BaseLayout title="搜索与标签" currentPath="/tags">
+  <div class="py-6 border-b border-zinc-200/80 dark:border-zinc-800/80">
+    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
+      搜索与标签
+    </h1>
+    <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+      全站共 {posts.length} 篇文章，涵盖 {tags.length} 个分类标签。支持实时关键词检索。
+    </p>
+
+    <!-- Search Input Bar -->
+    <div class="mt-6 relative max-w-xl">
+      <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+      <input
+        type="search"
+        id="search-input"
+        placeholder="搜索文章标题、内容关键词或标签..."
+        class="w-full pl-10 pr-10 py-2.5 rounded-xl text-sm bg-zinc-100/80 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+        autocomplete="off"
+      />
+      <button
+        id="btn-clear-search"
+        type="button"
+        class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tag Pills Filter -->
+  <div class="mt-6 pb-6 border-b border-zinc-100 dark:border-zinc-800/60">
+    <div class="flex items-center gap-2 mb-3 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+      <span>热门标签</span>
+    </div>
+    <div class="flex flex-wrap gap-2" id="tag-cloud">
+      <button
+        type="button"
+        data-tag="all"
+        class="tag-btn active px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+      >
+        全部 ({posts.length})
+      </button>
+      {tags.map((tag) => (
+        <button
+          type="button"
+          data-tag={tag.name}
+          class="tag-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-zinc-100 text-zinc-600 dark:bg-zinc-800/80 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700"
+        >
+          #{tag.name} <span class="opacity-60 text-[11px]">({tag.count})</span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- Real-time Filtered Results List -->
+  <div class="mt-6">
+    <div class="flex items-center justify-between mb-4">
+      <span id="results-count" class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        显示全部 {posts.length} 篇文章
+      </span>
+    </div>
+
+    <div id="posts-list" class="divide-y divide-zinc-100 dark:divide-zinc-800/60">
+      <!-- JavaScript will dynamically render and filter results here -->
+    </div>
+
+    <!-- Empty state -->
+    <div id="no-results" class="hidden py-16 text-center text-zinc-500 dark:text-zinc-400">
+      <svg class="w-12 h-12 mx-auto mb-3 text-zinc-300 dark:text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <p class="text-sm">未找到匹配的相关文章</p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline define:vars={{ initialPosts: searchablePosts }}>
+  const allPosts = initialPosts;
+  let currentTag = 'all';
+  let searchQuery = '';
+
+  const searchInput = document.getElementById('search-input');
+  const clearBtn = document.getElementById('btn-clear-search');
+  const postsList = document.getElementById('posts-list');
+  const resultsCount = document.getElementById('results-count');
+  const noResults = document.getElementById('no-results');
+  const tagButtons = document.querySelectorAll('.tag-btn');
+
+  function render(posts) {
+    if (!postsList) return;
+
+    if (posts.length === 0) {
+      postsList.innerHTML = '';
+      noResults?.classList.remove('hidden');
+      if (resultsCount) resultsCount.textContent = '共找到 0 篇文章';
+      return;
+    }
+
+    noResults?.classList.add('hidden');
+    if (resultsCount) {
+      resultsCount.textContent = `找到 ${posts.length} 篇文章`;
+    }
+
+    postsList.innerHTML = posts.map(post => `
+      <article class="group py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-zinc-50/60 dark:hover:bg-zinc-900/40 px-2 -mx-2 rounded-lg transition-colors">
+        <div class="flex items-center gap-2 min-w-0">
+          ${post.isPinned ? '<span class="shrink-0 text-xs px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/50">置顶</span>' : ''}
+          <a href="/posts/${post.slug}" class="text-base font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
+            ${post.title}
+          </a>
+        </div>
+        <div class="flex items-center gap-3 shrink-0 text-xs text-zinc-400 dark:text-zinc-500">
+          <div class="flex items-center gap-1">
+            ${post.tags.map(t => `<span class="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-[11px]">#${t}</span>`).join('')}
+          </div>
+          <time datetime="${post.date}">${post.date}</time>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function filterPosts() {
+    const q = searchQuery.toLowerCase().trim();
+
+    const filtered = allPosts.filter(post => {
+      // 标签过滤
+      const matchesTag = currentTag === 'all' || post.tags.includes(currentTag);
+      if (!matchesTag) return false;
+
+      // 关键词过滤
+      if (!q) return true;
+      const titleMatch = post.title.toLowerCase().includes(q);
+      const summaryMatch = (post.summary || '').toLowerCase().includes(q);
+      const tagMatch = post.tags.some(t => t.toLowerCase().includes(q));
+
+      return titleMatch || summaryMatch || tagMatch;
+    });
+
+    render(filtered);
+  }
+
+  // 监听搜索输入
+  searchInput?.addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    if (searchQuery) {
+      clearBtn?.classList.remove('hidden');
+    } else {
+      clearBtn?.classList.add('hidden');
+    }
+    filterPosts();
+  });
+
+  // 清除搜索输入
+  clearBtn?.addEventListener('click', () => {
+    if (searchInput) searchInput.value = '';
+    searchQuery = '';
+    clearBtn.classList.add('hidden');
+    searchInput?.focus();
+    filterPosts();
+  });
+
+  // 监听标签点击
+  tagButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tagButtons.forEach(b => {
+        b.classList.remove('bg-zinc-900', 'text-white', 'dark:bg-zinc-100', 'dark:text-zinc-900');
+        b.classList.add('bg-zinc-100', 'text-zinc-600', 'dark:bg-zinc-800/80', 'dark:text-zinc-400');
+      });
+      btn.classList.add('bg-zinc-900', 'text-white', 'dark:bg-zinc-100', 'dark:text-zinc-900');
+      btn.classList.remove('bg-zinc-100', 'text-zinc-600', 'dark:bg-zinc-800/80', 'dark:text-zinc-400');
+
+      currentTag = btn.dataset.tag || 'all';
+      filterPosts();
+    });
+  });
+
+  // 检查 URL 中是否有 ?tag= 或 ?q=
+  const params = new URLSearchParams(window.location.search);
+  const tagParam = params.get('tag');
+  const qParam = params.get('q');
+
+  if (qParam && searchInput) {
+    searchInput.value = qParam;
+    searchQuery = qParam;
+    clearBtn?.classList.remove('hidden');
+  }
+
+  if (tagParam) {
+    const targetBtn = Array.from(tagButtons).find(b => b.dataset.tag === tagParam);
+    if (targetBtn) {
+      targetBtn.click();
+    }
+  }
+
+  // 初始渲染
+  filterPosts();
+</script>

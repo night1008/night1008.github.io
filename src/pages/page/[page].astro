@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import Pagination from '../../components/Pagination.astro';
+import { getPosts, getAllTags } from '../../lib/github';
+import { siteConfig } from '../../config';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const pageSize = siteConfig.postsPerPage || 15;
+  const totalPages = Math.ceil(posts.length / pageSize);
+
+  const paths = [];
+  // 页码从 2 开始生成（第 1 页由 index.astro 负责）
+  for (let p = 2; p <= totalPages; p++) {
+    const start = (p - 1) * pageSize;
+    const paginatedPosts = posts.slice(start, start + pageSize);
+    paths.push({
+      params: { page: String(p) },
+      props: {
+        currentPage: p,
+        totalPages,
+        paginatedPosts,
+        totalPosts: posts.length,
+      },
+    });
+  }
+
+  return paths;
+}
+
+interface Props {
+  currentPage: number;
+  totalPages: number;
+  paginatedPosts: any[];
+  totalPosts: number;
+}
+
+const { currentPage, totalPages, paginatedPosts, totalPosts } = Astro.props;
+const tags = await getAllTags();
+---
+
+<BaseLayout title={`第 ${currentPage} 页`} currentPath={`/page/${currentPage}`}>
+  <div class="py-4 border-b border-zinc-200/80 dark:border-zinc-800/80 mb-6 flex items-center justify-between">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+        所有文章 <span class="text-sm font-normal text-zinc-500">（第 {currentPage} / {totalPages} 页）</span>
+      </h1>
+      <p class="text-xs text-zinc-400 mt-1">共 {totalPosts} 篇文章</p>
+    </div>
+
+    <a
+      href="/tags"
+      class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+    >
+      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      <span>按关键词搜索</span>
+    </a>
+  </div>
+
+  <!-- Posts List -->
+  <section>
+    <div>
+      {paginatedPosts.map((post) => (
+        <PostCard post={post} />
+      ))}
+    </div>
+
+    <!-- Pagination -->
+    <Pagination currentPage={currentPage} totalPages={totalPages} />
+  </section>
+</BaseLayout>

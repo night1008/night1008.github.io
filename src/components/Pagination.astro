@@ -1,0 +1,65 @@
+---
+interface Props {
+  currentPage: number;
+  totalPages: number;
+}
+
+const { currentPage, totalPages } = Astro.props;
+
+const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+
+const getPageUrl = (page: number) => {
+  if (page === 1) return '/';
+  return `/page/${page}`;
+};
+---
+
+{totalPages > 1 && (
+  <nav class="mt-12 pt-6 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-sm">
+    <!-- Prev Button -->
+    {currentPage > 1 ? (
+      <a
+        href={getPageUrl(currentPage - 1)}
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>上一页</span>
+      </a>
+    ) : (
+      <div />
+    )}
+
+    <!-- Page Numbers -->
+    <div class="flex items-center gap-1">
+      {pages.map((p) => (
+        <a
+          href={getPageUrl(p)}
+          class={`w-8 h-8 flex items-center justify-center rounded-lg text-xs font-medium transition-colors ${
+            p === currentPage
+              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+              : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+          }`}
+        >
+          {p}
+        </a>
+      ))}
+    </div>
+
+    <!-- Next Button -->
+    {currentPage < totalPages ? (
+      <a
+        href={getPageUrl(currentPage + 1)}
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        <span>下一页</span>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      </a>
+    ) : (
+      <div />
+    )}
+  </nav>
+)}

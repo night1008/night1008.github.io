@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Comment from '../../components/Comment.astro';
+import { getPosts } from '../../lib/github';
+import { renderMarkdown } from '../../lib/markdown';
+import type { Post } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+
+  // 为每篇文章预渲染 HTML
+  const paths = await Promise.all(
+    posts.map(async (post) => {
+      const htmlContent = await renderMarkdown(post.content);
+      return {
+        params: { slug: post.slug },
+        props: { post: { ...post, htmlContent } },
+      };
+    })
+  );
+
+  return paths;
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+
+// 格式化发布日期
+const formatDate = (isoString: string) => {
+  try {
+    const d = new Date(isoString);
+    return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+  } catch {
+    return isoString.slice(0, 10);
+  }
+};
+---
+
+<BaseLayout title={post.title} description={post.summary} currentPath={`/posts/${post.slug}`}>
+  <!-- Back navigation -->
+  <div class="mb-8">
+    <a
+      href="/"
+      class="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors group"
+    >
+      <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+      </svg>
+      <span>返回文章列表</span>
+    </a>
+  </div>
+
+  <article>
+    <!-- Post Header -->
+    <header class="pb-8 border-b border-zinc-200/80 dark:border-zinc-800/80">
+      <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-400 dark:text-zinc-500 mb-3">
+        <time datetime={post.createdAt}>{formatDate(post.createdAt)}</time>
+
+        <span>•</span>
+        <span>约 {post.wordCount.toLocaleString()} 字</span>
+
+        <span>•</span>
+        <span>预计阅读 {post.readingTime} 分钟</span>
+
+        <span>•</span>
+        <a
+          href={post.issueUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:underline text-zinc-500 dark:text-zinc-400"
+        >
+          Issue #{post.number}
+        </a>
+
+        {post.tags && post.tags.length > 0 && (
+          <>
+            <span>•</span>
+            <div class="flex items-center gap-1.5">
+              {post.tags.map((tag) => (
+                <a
+                  href={`/tags?tag=${encodeURIComponent(tag.name)}`}
+                  class="px-2 py-0.5 rounded text-[11px] font-medium text-zinc-600 dark:text-zinc-400 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 transition-colors"
+                >
+                  #{tag.name}
+                </a>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight">
+        {post.title}
+      </h1>
+    </header>
+
+    <!-- Markdown Content Body -->
+    <div
+      class="mt-8 prose prose-zinc dark:prose-invert max-w-none prose-headings:font-semibold prose-headings:tracking-tight prose-a:text-blue-600 dark:prose-a:text-blue-400 hover:prose-a:underline prose-img:rounded-xl prose-img:shadow-md leading-relaxed"
+      set:html={post.htmlContent}
+    />
+
+    <!-- Post Footer Links -->
+    <div class="mt-12 py-4 px-5 rounded-xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200/70 dark:border-zinc-800/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>
+          本文由 GitHub Issue #{post.number} 同步驱动
+        </span>
+      </div>
+
+      <a
+        href={post.issueUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 font-medium text-blue-600 dark:text-blue-400 hover:underline"
+      >
+        <span>在 GitHub 上编辑/讨论</span>
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+        </svg>
+      </a>
+    </div>
+
+    <!-- Utterances Comments Section -->
+    <Comment
+      issueNumber={post.number}
+      issueTitle={post.title}
+      issueUrl={post.issueUrl}
+    />
+  </article>
+</BaseLayout>

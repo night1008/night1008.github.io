@@ -1,0 +1,66 @@
+---
+import type { Post } from '../lib/types';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+
+// 格式化日期为 YYYY-MM-DD
+const formatDate = (isoString: string) => {
+  try {
+    const d = new Date(isoString);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  } catch {
+    return isoString.slice(0, 10);
+  }
+};
+---
+
+<article class="group relative flex flex-col items-start py-5 border-b border-zinc-100 dark:border-zinc-800/60 last:border-0 transition-colors">
+  <div class="w-full flex items-center justify-between text-xs text-zinc-400 dark:text-zinc-500 mb-1.5">
+    <div class="flex items-center gap-2">
+      <time datetime={post.createdAt}>{formatDate(post.createdAt)}</time>
+
+      {post.isPinned && (
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60">
+          📌 置顶
+        </span>
+      )}
+
+      {post.tags && post.tags.length > 0 && (
+        <div class="flex items-center gap-1.5 ml-1">
+          {post.tags.map((tag) => (
+            <a
+              href={`/tags?tag=${encodeURIComponent(tag.name)}`}
+              class="hover:underline px-1.5 py-0.5 rounded text-[11px] font-medium text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80"
+            >
+              #{tag.name}
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <div class="text-[11px] text-zinc-400 dark:text-zinc-500 hidden sm:block">
+      约 {post.wordCount} 字 · {post.readingTime} 分钟
+    </div>
+  </div>
+
+  <h2 class="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+    <a href={`/posts/${post.slug}`}>
+      <span class="absolute inset-0"></span>
+      {post.title}
+    </a>
+  </h2>
+
+  {post.summary && (
+    <p class="mt-1.5 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">
+      {post.summary}
+    </p>
+  )}
+</article>

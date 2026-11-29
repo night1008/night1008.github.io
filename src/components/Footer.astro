@@ -1,0 +1,39 @@
+---
+import { siteConfig } from '../config';
+
+const currentYear = new Date().getFullYear();
+// 博客起始运行日期（2024-02-14）
+const startDate = new Date('2024-02-14');
+const diffTime = Math.abs(Date.now() - startDate.getTime());
+const runDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+---
+
+<footer class="mt-20 border-t border-zinc-200 dark:border-zinc-800/80 py-10 transition-colors">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 dark:text-zinc-500">
+    <div class="flex flex-wrap items-center gap-2">
+      <span>© {currentYear} {siteConfig.title}</span>
+      <span>•</span>
+      <span class="italic">{siteConfig.subTitle}</span>
+      <span>•</span>
+      <span>已运行 {runDays} 天</span>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <a
+        href="/rss.xml"
+        class="hover:text-zinc-800 dark:hover:text-zinc-300 transition-colors"
+      >
+        RSS 订阅
+      </a>
+      <span>•</span>
+      <a
+        href={`https://github.com/${siteConfig.repoOwner}/${siteConfig.repoName}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-zinc-800 dark:hover:text-zinc-300 transition-colors"
+      >
+        GitHub Issues 驱动
+      </a>
+    </div>
+  </div>
+</footer>

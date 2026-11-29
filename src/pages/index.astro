@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import Pagination from '../components/Pagination.astro';
+import { getPosts, getAllTags } from '../lib/github';
+import { siteConfig } from '../config';
+
+const posts = await getPosts();
+const tags = await getAllTags();
+
+const pageSize = siteConfig.postsPerPage || 15;
+const totalPages = Math.ceil(posts.length / pageSize);
+const currentPage = 1;
+const paginatedPosts = posts.slice(0, pageSize);
+---
+
+<BaseLayout currentPath="/">
+  <!-- Author Profile Hero -->
+  <section class="py-8 border-b border-zinc-200/80 dark:border-zinc-800/80">
+    <div class="flex items-center gap-4 sm:gap-6">
+      <img
+        src={siteConfig.avatarUrl}
+        alt={siteConfig.title}
+        class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-zinc-200 dark:border-zinc-700 shadow-md object-cover transition-all duration-700 ease-in-out hover:scale-110 hover:rotate-[360deg]"
+      />
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
+          {siteConfig.title}
+        </h1>
+        <p class="mt-1 text-sm sm:text-base text-zinc-500 dark:text-zinc-400 font-medium">
+          {siteConfig.subTitle}
+        </p>
+      </div>
+    </div>
+    <p class="mt-4 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+      {siteConfig.description}
+    </p>
+  </section>
+
+  <!-- Tags Quick Filter Bar -->
+  {tags.length > 0 && (
+    <div class="py-4 flex items-center gap-2 overflow-x-auto text-xs no-scrollbar border-b border-zinc-100 dark:border-zinc-800/60">
+      <span class="text-zinc-400 dark:text-zinc-500 shrink-0 font-medium">分类标签:</span>
+      <a
+        href="/"
+        class="px-2.5 py-1 rounded-full font-medium shrink-0 transition-colors bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+      >
+        全部 ({posts.length})
+      </a>
+      {tags.slice(0, 8).map((tag) => (
+        <a
+          href={`/tags?tag=${encodeURIComponent(tag.name)}`}
+          class="px-2.5 py-1 rounded-full font-medium shrink-0 transition-colors text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-800/80 dark:hover:bg-zinc-700/80"
+        >
+          {tag.name} <span class="opacity-60 text-[10px]">({tag.count})</span>
+        </a>
+      ))}
+      <a
+        href="/tags"
+        class="px-2 py-1 text-blue-600 dark:text-blue-400 hover:underline shrink-0 font-medium"
+      >
+        搜索全部...
+      </a>
+    </div>
+  )}
+
+  <!-- Posts List -->
+  <section class="mt-4">
+    {paginatedPosts.length === 0 ? (
+      <div class="py-20 text-center text-zinc-500">
+        <p>暂无文章，请在 GitHub Issues 中创建文章。</p>
+      </div>
+    ) : (
+      <div>
+        {paginatedPosts.map((post) => (
+          <PostCard post={post} />
+        ))}
+      </div>
+    )}
+
+    <!-- Pagination -->
+    <Pagination currentPage={currentPage} totalPages={totalPages} />
+  </section>
+</BaseLayout>
