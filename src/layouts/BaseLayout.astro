@@ -62,6 +62,14 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || siteConfig.siteUr
       href="/rss.xml"
     />
 
+    <!-- Google Fonts: Inter & JetBrains Mono for Geek Aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
     <!-- Theme Inline Script to avoid FOUC -->
     <script is:inline>
       const theme = (() => {
@@ -91,6 +99,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || siteConfig.siteUr
       /* Shiki 代码块：清晰的边框、分明的背景与圆角，确保辨识度 */
       .prose pre.shiki,
       pre.shiki {
+        font-family: var(--font-mono), monospace !important;
         padding: 0.85rem 1rem !important;
         border-radius: 0.75rem !important;
         overflow-x: auto !important;
