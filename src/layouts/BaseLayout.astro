@@ -91,11 +91,11 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || siteConfig.siteUr
       /* Shiki 代码块：清晰的边框、分明的背景与圆角，确保辨识度 */
       .prose pre.shiki,
       pre.shiki {
-        padding: 1.2rem 1.4rem !important;
+        padding: 0.85rem 1rem !important;
         border-radius: 0.75rem !important;
         overflow-x: auto !important;
         font-size: 0.85rem !important;
-        line-height: 1.65 !important;
+        line-height: 1.55 !important;
         margin: 0 !important;
         box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
         transition: border-color 0.2s ease, background-color 0.2s ease;
@@ -124,8 +124,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || siteConfig.siteUr
       /* 复制按钮 */
       .copy-code-btn {
         position: absolute;
-        top: 0.75rem;
-        right: 0.75rem;
+        top: 0.55rem;
+        right: 0.65rem;
         padding: 0.35rem 0.55rem;
         font-size: 0.72rem;
         font-family: inherit;
