@@ -1,6 +1,5 @@
 import { createHighlighter, type BundledLanguage } from 'shiki';
 import { Marked } from 'marked';
-import { markedHighlight } from 'marked-highlight';
 
 let highlighterPromise: ReturnType<typeof createHighlighter> | null = null;
 
@@ -22,7 +21,17 @@ const SUPPORTED_LANGS: BundledLanguage[] = [
   'c',
   'cpp',
   'toml',
+  'diff',
 ];
+
+const LANG_ALIASES: Record<string, BundledLanguage> = {
+  js: 'javascript',
+  ts: 'typescript',
+  golang: 'go',
+  yml: 'yaml',
+  shell: 'bash',
+  zsh: 'bash',
+};
 
 async function getHighlighter() {
   if (!highlighterPromise) {
@@ -38,16 +47,18 @@ export async function renderMarkdown(content: string): Promise<string> {
   const highlighter = await getHighlighter();
   const loadedLangs = new Set(highlighter.getLoadedLanguages());
 
-  const markedInstance = new Marked(
-    markedHighlight({
-      async: true,
-      highlight(code, lang) {
-        const cleanLang = (lang || '').toLowerCase().trim();
-        const validLang = loadedLangs.has(cleanLang as BundledLanguage)
-          ? (cleanLang as BundledLanguage)
+  const markedInstance = new Marked({
+    gfm: true,
+    breaks: true,
+    renderer: {
+      code(token) {
+        const rawLang = (token.lang || '').toLowerCase().trim();
+        const aliased = LANG_ALIASES[rawLang] || rawLang;
+        const validLang = loadedLangs.has(aliased as BundledLanguage)
+          ? (aliased as BundledLanguage)
           : 'text';
 
-        return highlighter.codeToHtml(code, {
+        return highlighter.codeToHtml(token.text, {
           lang: validLang,
           themes: {
             light: 'github-light',
@@ -56,14 +67,8 @@ export async function renderMarkdown(content: string): Promise<string> {
           defaultColor: false,
         });
       },
-    })
-  );
-
-  // Set options for GFM
-  markedInstance.setOptions({
-    gfm: true,
-    breaks: true,
+    },
   });
 
-  return await markedInstance.parse(content);
+  return markedInstance.parse(content);
 }

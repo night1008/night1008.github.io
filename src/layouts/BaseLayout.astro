@@ -97,12 +97,15 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || siteConfig.siteUr
         margin: 0.85rem 0;
       }
       .shiki {
-        padding: 0.75rem 1rem;
-        border-radius: 0.5rem;
-        overflow-x: auto;
-        font-size: 0.85rem;
-        line-height: 1.5;
-        border: 1px solid rgba(120, 120, 120, 0.15);
+        padding: 0.85rem 1rem !important;
+        border-radius: 0.5rem !important;
+        overflow-x: auto !important;
+        font-size: 0.85rem !important;
+        line-height: 1.55 !important;
+        border: 1px solid rgba(228, 228, 231, 0.8) !important;
+      }
+      html.dark .shiki {
+        border-color: rgba(63, 63, 70, 0.8) !important;
       }
       .copy-code-btn {
         position: absolute;
@@ -151,7 +154,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || siteConfig.siteUr
     <!-- Global Code Copy Script -->
     <script is:inline>
       function addCopyButtons() {
-        const codeBlocks = document.querySelectorAll('pre.shiki, .prose pre');
+        const codeBlocks = document.querySelectorAll('pre.shiki');
         codeBlocks.forEach((pre) => {
           if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
 
