@@ -8,14 +8,26 @@ import type { Post } from '../../lib/types';
 export async function getStaticPaths() {
   const posts = await getPosts();
 
-  // 为每篇文章预渲染 HTML
-  const paths = await Promise.all(
+  // 为每篇文章预渲染 HTML，并同时支持语义化 slug 和数字编号别名
+  const paths: any[] = [];
+  await Promise.all(
     posts.map(async (post) => {
       const htmlContent = await renderMarkdown(post.content);
-      return {
+      const postWithHtml = { ...post, htmlContent };
+
+      // 主路由：/posts/${slug}
+      paths.push({
         params: { slug: post.slug },
-        props: { post: { ...post, htmlContent } },
-      };
+        props: { post: postWithHtml },
+      });
+
+      // 兼容别名路由：若 slug 不是纯数字，保留 /posts/${number} 访问能力
+      if (post.slug !== String(post.number)) {
+        paths.push({
+          params: { slug: String(post.number) },
+          props: { post: postWithHtml },
+        });
+      }
     })
   );
 

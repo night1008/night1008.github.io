@@ -7,6 +7,17 @@ import { renderMarkdown } from './markdown';
 
 const CACHE_DIR = path.resolve(process.cwd(), '.cache');
 const CACHE_FILE = path.join(CACHE_DIR, 'posts.json');
+const META_FILE = path.resolve(process.cwd(), 'src/data/posts-metadata.json');
+
+// 加载预先为已有 Issue 生成的 Slug 和 Summary 映射
+let postsMetadata: Record<string, { slug: string; summary: string }> = {};
+try {
+  if (fs.existsSync(META_FILE)) {
+    postsMetadata = JSON.parse(fs.readFileSync(META_FILE, 'utf-8'));
+  }
+} catch (e) {
+  console.warn('[Metadata] Could not load posts-metadata.json:', e);
+}
 
 interface RawGitHubIssue {
   id: number;
@@ -34,16 +45,20 @@ export function parseIssueToPost(raw: RawGitHubIssue): Post {
   const bodyText = raw.body || '';
   const parsed = matter(bodyText);
 
-  // 提取自定义 frontmatter
+  // 提取自定义 frontmatter 或已有 issue 预设元数据
   const data = parsed.data || {};
+  const meta = postsMetadata[String(raw.number)];
 
-  // 自定义 slug：若未提供，则使用 issue 编号（如 91）作为干净的 URL
-  let slug = data.slug ? String(data.slug).trim() : String(raw.number);
-  // 清洗 slug 中的非法 url 字符（去掉斜杠、多余空格）
+  // 自定义 slug：优先 Issue 正文 Frontmatter，其次预设 metadata，最后回退为 issue 编号
+  let slug = data.slug
+    ? String(data.slug).trim()
+    : meta?.slug
+      ? String(meta.slug).trim()
+      : String(raw.number);
   slug = slug.replace(/^\/+|\/+$/g, '').trim();
 
-  // 提取摘要（优先 frontmatter.summary / description，否则截取正文前 160 字纯文本）
-  let summary = data.summary || data.description;
+  // 提取摘要：优先 Frontmatter，其次预设 metadata，最后截取正文纯文本
+  let summary = data.summary || data.description || meta?.summary;
   if (!summary) {
     summary = parsed.content
       .replace(/!\[.*?\]\(.*?\)/g, '') // 去除图片
