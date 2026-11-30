@@ -8,9 +8,9 @@ const diffTime = Math.abs(Date.now() - startDate.getTime());
 const runDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 ---
 
-<footer class="mt-20 border-t border-zinc-200 dark:border-zinc-800/80 py-10 transition-colors">
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 dark:text-zinc-500">
-    <div class="flex flex-wrap items-center gap-2">
+<footer class="mt-8 sm:mt-14 border-t border-zinc-200 dark:border-zinc-800/80 py-6 sm:py-8 transition-colors">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-zinc-500 dark:text-zinc-500 text-center sm:text-left">
+    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2">
       <span>© {currentYear} {siteConfig.title}</span>
       <span>•</span>
       <span class="italic">{siteConfig.subTitle}</span>
@@ -18,7 +18,7 @@ const runDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
       <span>已运行 {runDays} 天</span>
     </div>
 
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-3 sm:gap-4">
       <a
         href="/rss.xml"
         class="hover:text-zinc-800 dark:hover:text-zinc-300 transition-colors"
