@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Comment from '../../components/Comment.astro';
+import Donate from '../../components/Donate.astro';
 import { getPosts } from '../../lib/github';
 import { renderMarkdown } from '../../lib/markdown';
 import type { Post } from '../../lib/types';
@@ -138,6 +139,8 @@ const formatDate = (isoString: string) => {
         </svg>
       </a>
     </div>
+
+    <Donate />
 
     <!-- Utterances Comments Section -->
     <Comment

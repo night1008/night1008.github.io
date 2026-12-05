@@ -1,0 +1,72 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+
+const donateDir = path.resolve(process.cwd(), 'public/donate');
+const methods = [
+  {
+    name: '微信支付',
+    file: 'wechat.png',
+    image: '/donate/wechat.png',
+  },
+  {
+    name: '支付宝',
+    file: 'alipay.png',
+    image: '/donate/alipay.png',
+  },
+].map((method) => ({
+  ...method,
+  available: fs.existsSync(path.join(donateDir, method.file)),
+}));
+---
+
+<section class="mt-6 rounded-2xl border border-zinc-200/80 bg-zinc-50/80 px-4 py-4 dark:border-zinc-800/80 dark:bg-zinc-900/50" aria-labelledby="donate-title">
+  <div class="flex items-start gap-3">
+    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300">
+      <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17 8h1a4 4 0 1 1 0 8h-1" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 8h14v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8Z" />
+        <path stroke-linecap="round" d="M7 2v2M11 2v2M15 2v2" />
+      </svg>
+    </div>
+
+    <div class="min-w-0 flex-1">
+      <h2 id="donate-title" class="text-sm font-semibold text-zinc-800 dark:text-zinc-100">
+        请我喝杯咖啡
+      </h2>
+      <p class="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        如果这篇文章对你有帮助，欢迎请我喝杯咖啡。
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-4 grid max-w-sm grid-cols-2 gap-3">
+    {methods.map((method) => (
+      <figure class="text-center">
+        <div class="aspect-square overflow-hidden rounded-xl border border-dashed border-zinc-300 bg-white/80 p-2 dark:border-zinc-700 dark:bg-zinc-950/60">
+          {method.available ? (
+            <img
+              src={method.image}
+              alt={`${method.name}收款码`}
+              width="320"
+              height="320"
+              loading="lazy"
+              decoding="async"
+              class="h-full w-full rounded-lg object-contain"
+            />
+          ) : (
+            <div class="flex h-full flex-col items-center justify-center gap-2 text-zinc-400 dark:text-zinc-600">
+              <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM18 18h2v2h-2z" />
+              </svg>
+              <span class="text-[11px] tracking-wide">二维码占位</span>
+            </div>
+          )}
+        </div>
+        <figcaption class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+          {method.name}
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
