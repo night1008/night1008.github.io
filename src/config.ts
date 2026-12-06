@@ -8,6 +8,7 @@ export interface SiteConfig {
   repoOwner: string;
   repoName: string;
   postsPerPage: number;
+  cloudflareAnalyticsToken?: string;
   giscus: {
     repo: `${string}/${string}`;
     repoId: string;
@@ -29,6 +30,7 @@ export const siteConfig: SiteConfig = {
   repoOwner: 'night1008',
   repoName: 'night1008.github.io',
   postsPerPage: 15,
+  cloudflareAnalyticsToken: '8cdc197c4962460fb3a43cf5c111d68c',
   giscus: {
     // 仓库 Discussions 评论配置：https://giscus.app
     repo: 'night1008/night1008.github.io',

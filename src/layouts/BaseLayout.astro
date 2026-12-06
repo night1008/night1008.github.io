@@ -230,5 +230,18 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site || siteConfig.siteUr
       addCopyButtons();
       document.addEventListener('astro:after-swap', addCopyButtons);
     </script>
+
+    {siteConfig.cloudflareAnalyticsToken && (
+      <>
+        <!-- Cloudflare Web Analytics -->
+        <script
+          is:inline
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: siteConfig.cloudflareAnalyticsToken })}
+        ></script>
+        <!-- End Cloudflare Web Analytics -->
+      </>
+    )}
   </body>
 </html>
