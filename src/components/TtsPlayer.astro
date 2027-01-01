@@ -436,12 +436,17 @@ const { title, contentSelector = '#article-content' } = Astro.props;
         }
 
         if (data.type === 'error') {
+          if (data.id === 0 && state === 'idle') return;
           console.error('[mili-tts]', data.message);
           stopPlayback(`朗读失败：${data.message || '请稍后重试'}`);
         }
       };
 
       worker.onerror = (err) => {
+        if (state === 'idle') {
+          worker = null;
+          return;
+        }
         console.error('[mili-tts worker error]', err);
         stopPlayback('语音引擎初始化失败，请检查网络或浏览器支持');
       };
@@ -585,5 +590,31 @@ const { title, contentSelector = '#article-content' } = Astro.props;
 
     window.addEventListener('pagehide', () => stopPlayback());
     document.addEventListener('astro:before-swap', () => stopPlayback());
+
+    // Silent background preload on desktop (non-save-data, fast network)
+    const scheduleDesktopPreload = () => {
+      const isDesktop =
+        window.matchMedia('(pointer: fine)').matches && window.innerWidth >= 768;
+      const conn = navigator.connection;
+      const slowOrSaveData =
+        Boolean(conn?.saveData) ||
+        ['slow-2g', '2g', '3g'].includes(conn?.effectiveType || '');
+      if (!isDesktop || slowOrSaveData) return;
+
+      const triggerPreload = () => {
+        if (state !== 'idle' || worker || document.visibilityState !== 'visible') return;
+        ensureWorker().postMessage({ type: 'init' });
+      };
+
+      window.setTimeout(() => {
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(triggerPreload, { timeout: 5000 });
+        } else {
+          triggerPreload();
+        }
+      }, 3000);
+    };
+
+    scheduleDesktopPreload();
   })();
 </script>
