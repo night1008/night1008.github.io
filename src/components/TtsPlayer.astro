@@ -47,6 +47,19 @@ const { title, contentSelector = '#article-content' } = Astro.props;
         </svg>
       </button>
 
+      <!-- Real-time audio waveform visualizer -->
+      <div
+        id="tts-wave"
+        aria-hidden="true"
+        class="hidden inline-flex items-center gap-[2.5px] h-4 px-0.5 shrink-0 transition-opacity duration-200"
+      >
+        <span class="tts-wave-bar w-[2.5px] h-1 rounded-full bg-zinc-800 dark:bg-zinc-200"></span>
+        <span class="tts-wave-bar w-[2.5px] h-1 rounded-full bg-zinc-800 dark:bg-zinc-200"></span>
+        <span class="tts-wave-bar w-[2.5px] h-1 rounded-full bg-zinc-800 dark:bg-zinc-200"></span>
+        <span class="tts-wave-bar w-[2.5px] h-1 rounded-full bg-zinc-800 dark:bg-zinc-200"></span>
+        <span class="tts-wave-bar w-[2.5px] h-1 rounded-full bg-zinc-800 dark:bg-zinc-200"></span>
+      </div>
+
       <span
         id="tts-status"
         class="text-xs text-zinc-500 dark:text-zinc-400 truncate"
@@ -176,6 +189,8 @@ const { title, contentSelector = '#article-content' } = Astro.props;
     const iconPause = document.getElementById('tts-icon-pause');
     const iconSpin = document.getElementById('tts-icon-spin');
     const statusEl = document.getElementById('tts-status');
+    const waveEl = document.getElementById('tts-wave');
+    const waveBars = Array.from(document.querySelectorAll('.tts-wave-bar'));
     const progressTrack = document.getElementById('tts-progress-track');
     const progressBar = document.getElementById('tts-progress-bar');
 
@@ -276,6 +291,9 @@ const { title, contentSelector = '#article-content' } = Astro.props;
 
     let worker = null;
     let audioCtx = null;
+    let analyser = null;
+    let freqData = null;
+    let waveRafId = 0;
     let sampleRate = 24000;
     let state = 'idle'; // 'idle' | 'loading' | 'playing' | 'paused'
     let requestId = 0;
@@ -286,12 +304,61 @@ const { title, contentSelector = '#article-content' } = Astro.props;
     let currentSentenceIndex = 0;
     let synthDone = false;
 
+    const WAVE_BINS = [1, 2, 4, 6, 9];
+
+    function resetWaveBars() {
+      waveBars.forEach((bar) => {
+        bar.style.height = '4px';
+      });
+    }
+
+    function stopWaveLoop() {
+      if (waveRafId) {
+        cancelAnimationFrame(waveRafId);
+        waveRafId = 0;
+      }
+      resetWaveBars();
+    }
+
+    function startWaveLoop() {
+      if (waveRafId) return;
+      const tick = () => {
+        if (state !== 'playing') {
+          waveRafId = 0;
+          resetWaveBars();
+          return;
+        }
+        if (analyser && freqData) {
+          analyser.getByteFrequencyData(freqData);
+          waveBars.forEach((bar, i) => {
+            const bin = WAVE_BINS[i] ?? i + 1;
+            const raw = (freqData[bin] || 0) / 255;
+            // Subtle center-weighted curve so voice peaks look lively and balanced
+            const weight = i === 2 ? 1.15 : i === 1 || i === 3 ? 1.05 : 0.9;
+            const h = Math.max(3.5, Math.min(16, 3.5 + raw * 14 * weight));
+            bar.style.height = `${h.toFixed(1)}px`;
+          });
+        }
+        waveRafId = requestAnimationFrame(tick);
+      };
+      waveRafId = requestAnimationFrame(tick);
+    }
+
     function setUI(nextState, statusText, progress) {
       state = nextState;
       iconPlay.classList.toggle('hidden', nextState === 'playing' || nextState === 'loading');
       iconPause.classList.toggle('hidden', nextState !== 'playing');
       iconSpin.classList.toggle('hidden', nextState !== 'loading');
       stopBtn.classList.toggle('hidden', nextState === 'idle');
+
+      const showWave = nextState === 'playing' || nextState === 'paused';
+      waveEl.classList.toggle('hidden', !showWave);
+      waveEl.classList.toggle('opacity-40', nextState === 'paused');
+      if (nextState === 'playing') {
+        startWaveLoop();
+      } else {
+        stopWaveLoop();
+      }
 
       if (nextState === 'idle') {
         btnLabel.textContent = '朗读全文';
@@ -347,6 +414,11 @@ const { title, contentSelector = '#article-content' } = Astro.props;
       if (!audioCtx || audioCtx.state === 'closed') {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioCtx({ sampleRate });
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.72;
+        analyser.connect(audioCtx.destination);
+        freqData = new Uint8Array(analyser.frequencyBinCount);
       }
       return audioCtx;
     }
@@ -466,7 +538,7 @@ const { title, contentSelector = '#article-content' } = Astro.props;
 
       const source = ctx.createBufferSource();
       source.buffer = buffer;
-      source.connect(ctx.destination);
+      source.connect(analyser || ctx.destination);
 
       const now = ctx.currentTime;
       const startAt = Math.max(now + 0.03, nextStartTime);
