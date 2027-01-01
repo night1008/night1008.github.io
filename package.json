@@ -5,9 +5,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview"
+    "dev": "node scripts/fetch-mili-tts.mjs && astro dev",
+    "build": "node scripts/fetch-mili-tts.mjs && astro build",
+    "preview": "astro preview",
+    "tts:sync": "node scripts/fetch-mili-tts.mjs"
   },
   "keywords": [],
   "author": "",

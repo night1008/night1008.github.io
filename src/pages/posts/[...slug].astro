@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Comment from '../../components/Comment.astro';
 import Donate from '../../components/Donate.astro';
+import TtsPlayer from '../../components/TtsPlayer.astro';
 import { getPosts } from '../../lib/github';
 import { renderMarkdown } from '../../lib/markdown';
 import type { Post } from '../../lib/types';
@@ -110,8 +111,12 @@ const formatDate = (isoString: string) => {
       </h1>
     </header>
 
+    <!-- Client-side TTS Player (mili-tts) -->
+    <TtsPlayer title={post.title} contentSelector="#article-content" />
+
     <!-- Markdown Content Body -->
     <div
+      id="article-content"
       class="mt-5 prose prose-zinc dark:prose-invert max-w-none prose-headings:font-semibold prose-headings:tracking-tight prose-a:text-blue-600 dark:prose-a:text-blue-400 hover:prose-a:underline prose-img:rounded-xl prose-img:shadow-md"
       set:html={post.htmlContent}
     />

@@ -95,3 +95,6 @@ dist/
 .cache/
 .env*
 *.local
+
+# Downloaded mili-tts WASM & GGUF assets (fetched at build time)
+public/tts/assets/

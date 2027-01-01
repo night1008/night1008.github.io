@@ -1,0 +1,589 @@
+---
+interface Props {
+  title: string;
+  contentSelector?: string;
+}
+
+const { title, contentSelector = '#article-content' } = Astro.props;
+---
+
+<div
+  id="tts-player"
+  data-title={title}
+  data-content-selector={contentSelector}
+  class="mt-4 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/50 px-3.5 py-2.5 transition-colors"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2.5">
+    <!-- Left: Play/Pause + Stop + Status -->
+    <div class="flex items-center gap-2 min-w-0">
+      <button
+        id="tts-toggle-btn"
+        type="button"
+        aria-label="朗读全文"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-3 py-1.5 text-xs font-medium hover:bg-zinc-700 dark:hover:bg-zinc-300 active:scale-[0.98] transition-all cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-wait"
+      >
+        <svg id="tts-icon-play" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5.14v14l11-7-11-7z" />
+        </svg>
+        <svg id="tts-icon-pause" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+        </svg>
+        <svg id="tts-icon-spin" class="w-3.5 h-3.5 hidden animate-spin" viewBox="0 0 24 24" fill="none">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+        </svg>
+        <span id="tts-btn-label">朗读全文</span>
+      </button>
+
+      <button
+        id="tts-stop-btn"
+        type="button"
+        aria-label="停止朗读"
+        title="停止朗读"
+        class="hidden inline-flex items-center justify-center rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-700 p-1.5 transition-colors cursor-pointer shrink-0"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="6" width="12" height="12" rx="1.5" />
+        </svg>
+      </button>
+
+      <span
+        id="tts-status"
+        class="text-xs text-zinc-500 dark:text-zinc-400 truncate"
+      >
+        端侧 AI 朗读 · mili-tts
+      </span>
+    </div>
+
+    <!-- Right: Custom Dropdowns for Voice & Speed -->
+    <div class="flex items-center gap-2 text-xs shrink-0">
+      <!-- Voice Dropdown -->
+      <div class="relative" id="tts-voice-dropdown">
+        <button
+          id="tts-voice-trigger"
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-label="选择朗读音色"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/90 dark:border-zinc-700/80 bg-white dark:bg-zinc-800/90 hover:bg-zinc-100/80 dark:hover:bg-zinc-700/80 text-zinc-700 dark:text-zinc-200 px-2.5 py-1.5 text-xs font-medium shadow-2xs transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" y1="19" x2="12" y2="23" stroke-linecap="round" />
+          </svg>
+          <span id="tts-voice-label">苏晴</span>
+          <svg class="tts-chevron w-3 h-3 text-zinc-400 dark:text-zinc-500 transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+
+        <div
+          id="tts-voice-menu"
+          role="listbox"
+          aria-label="朗读音色列表"
+          class="hidden absolute right-0 mt-1.5 w-36 rounded-xl border border-zinc-200/90 dark:border-zinc-700/80 bg-white dark:bg-zinc-900 shadow-lg shadow-zinc-900/5 dark:shadow-black/30 p-1 z-30"
+        >
+          <button type="button" role="option" data-voice="0" class="tts-voice-option w-full flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer">
+            <span class="flex items-center gap-1.5">
+              <span class="font-medium">苏晴</span>
+              <span class="text-[11px] text-zinc-400 dark:text-zinc-500">女声</span>
+            </span>
+            <svg class="tts-check w-3.5 h-3.5 text-zinc-900 dark:text-zinc-100 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </button>
+          <button type="button" role="option" data-voice="1" class="tts-voice-option w-full flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer">
+            <span class="flex items-center gap-1.5">
+              <span class="font-medium">林溪</span>
+              <span class="text-[11px] text-zinc-400 dark:text-zinc-500">女声</span>
+            </span>
+            <svg class="tts-check w-3.5 h-3.5 text-zinc-900 dark:text-zinc-100 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </button>
+          <button type="button" role="option" data-voice="2" class="tts-voice-option w-full flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer">
+            <span class="flex items-center gap-1.5">
+              <span class="font-medium">陆川</span>
+              <span class="text-[11px] text-zinc-400 dark:text-zinc-500">男声</span>
+            </span>
+            <svg class="tts-check w-3.5 h-3.5 text-zinc-900 dark:text-zinc-100 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Speed Dropdown -->
+      <div class="relative" id="tts-speed-dropdown">
+        <button
+          id="tts-speed-trigger"
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-label="选择朗读倍速"
+          class="inline-flex items-center gap-1 rounded-lg border border-zinc-200/90 dark:border-zinc-700/80 bg-white dark:bg-zinc-800/90 hover:bg-zinc-100/80 dark:hover:bg-zinc-700/80 text-zinc-700 dark:text-zinc-200 px-2.5 py-1.5 text-xs font-medium tabular-nums shadow-2xs transition-colors cursor-pointer"
+        >
+          <span id="tts-speed-label">1.0×</span>
+          <svg class="tts-chevron w-3 h-3 text-zinc-400 dark:text-zinc-500 transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+
+        <div
+          id="tts-speed-menu"
+          role="listbox"
+          aria-label="朗读倍速列表"
+          class="hidden absolute right-0 mt-1.5 w-24 rounded-xl border border-zinc-200/90 dark:border-zinc-700/80 bg-white dark:bg-zinc-900 shadow-lg shadow-zinc-900/5 dark:shadow-black/30 p-1 z-30"
+        >
+          {[0.75, 1.0, 1.25, 1.5, 1.75, 2.0].map((spd) => (
+            <button
+              type="button"
+              role="option"
+              data-speed={String(spd)}
+              class="tts-speed-option w-full flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs tabular-nums transition-colors cursor-pointer"
+            >
+              <span class="font-medium">{spd === 1 ? '1.0×' : spd === 2 ? '2.0×' : `${spd}×`}</span>
+              <svg class="tts-check w-3.5 h-3.5 text-zinc-900 dark:text-zinc-100 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Bar (shown while loading model or playing) -->
+  <div id="tts-progress-track" class="hidden mt-2.5 h-1 w-full rounded-full bg-zinc-200/80 dark:bg-zinc-800 overflow-hidden">
+    <div
+      id="tts-progress-bar"
+      class="h-full w-0 rounded-full bg-zinc-800 dark:bg-zinc-200 transition-[width] duration-200 ease-out"
+    ></div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.getElementById('tts-player');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const toggleBtn = document.getElementById('tts-toggle-btn');
+    const stopBtn = document.getElementById('tts-stop-btn');
+    const btnLabel = document.getElementById('tts-btn-label');
+    const iconPlay = document.getElementById('tts-icon-play');
+    const iconPause = document.getElementById('tts-icon-pause');
+    const iconSpin = document.getElementById('tts-icon-spin');
+    const statusEl = document.getElementById('tts-status');
+    const progressTrack = document.getElementById('tts-progress-track');
+    const progressBar = document.getElementById('tts-progress-bar');
+
+    const voiceDropdown = document.getElementById('tts-voice-dropdown');
+    const voiceTrigger = document.getElementById('tts-voice-trigger');
+    const voiceLabel = document.getElementById('tts-voice-label');
+    const voiceMenu = document.getElementById('tts-voice-menu');
+    const voiceOptions = Array.from(document.querySelectorAll('.tts-voice-option'));
+
+    const speedDropdown = document.getElementById('tts-speed-dropdown');
+    const speedTrigger = document.getElementById('tts-speed-trigger');
+    const speedLabel = document.getElementById('tts-speed-label');
+    const speedMenu = document.getElementById('tts-speed-menu');
+    const speedOptions = Array.from(document.querySelectorAll('.tts-speed-option'));
+
+    const STORAGE_VOICE = 'blog-tts-voice';
+    const STORAGE_SPEED = 'blog-tts-speed';
+    const VOICE_NAMES = ['苏晴', '林溪', '陆川'];
+    const SPEEDS = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
+
+    let selectedVoice = 0;
+    let selectedSpeed = 1.0;
+
+    try {
+      const savedVoice = Number(localStorage.getItem(STORAGE_VOICE));
+      if ([0, 1, 2].includes(savedVoice)) selectedVoice = savedVoice;
+      const savedSpeed = Number(localStorage.getItem(STORAGE_SPEED));
+      if (SPEEDS.includes(savedSpeed)) selectedSpeed = savedSpeed;
+    } catch {}
+
+    function formatSpeed(spd) {
+      return Number.isInteger(spd) ? `${spd}.0×` : `${spd}×`;
+    }
+
+    const OPT_ACTIVE = ['bg-zinc-100', 'dark:bg-zinc-800', 'text-zinc-900', 'dark:text-zinc-100'];
+    const OPT_IDLE = ['text-zinc-600', 'dark:text-zinc-300', 'hover:bg-zinc-100/80', 'dark:hover:bg-zinc-800/70'];
+
+    function renderDropdownState() {
+      voiceLabel.textContent = VOICE_NAMES[selectedVoice] || VOICE_NAMES[0];
+      voiceOptions.forEach((opt) => {
+        const active = Number(opt.dataset.voice) === selectedVoice;
+        opt.setAttribute('aria-selected', active ? 'true' : 'false');
+        opt.classList.remove(...OPT_ACTIVE, ...OPT_IDLE);
+        opt.classList.add(...(active ? OPT_ACTIVE : OPT_IDLE));
+        opt.querySelector('.tts-check')?.classList.toggle('hidden', !active);
+      });
+
+      speedLabel.textContent = formatSpeed(selectedSpeed);
+      speedOptions.forEach((opt) => {
+        const active = Number(opt.dataset.speed) === selectedSpeed;
+        opt.setAttribute('aria-selected', active ? 'true' : 'false');
+        opt.classList.remove(...OPT_ACTIVE, ...OPT_IDLE);
+        opt.classList.add(...(active ? OPT_ACTIVE : OPT_IDLE));
+        opt.querySelector('.tts-check')?.classList.toggle('hidden', !active);
+      });
+    }
+    renderDropdownState();
+
+    function closeMenus() {
+      voiceMenu.classList.add('hidden');
+      voiceTrigger.setAttribute('aria-expanded', 'false');
+      voiceTrigger.querySelector('.tts-chevron')?.classList.remove('rotate-180');
+
+      speedMenu.classList.add('hidden');
+      speedTrigger.setAttribute('aria-expanded', 'false');
+      speedTrigger.querySelector('.tts-chevron')?.classList.remove('rotate-180');
+    }
+
+    function toggleMenu(menu, trigger) {
+      const willOpen = menu.classList.contains('hidden');
+      closeMenus();
+      if (willOpen) {
+        menu.classList.remove('hidden');
+        trigger.setAttribute('aria-expanded', 'true');
+        trigger.querySelector('.tts-chevron')?.classList.add('rotate-180');
+      }
+    }
+
+    voiceTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMenu(voiceMenu, voiceTrigger);
+    });
+
+    speedTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMenu(speedMenu, speedTrigger);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!voiceDropdown.contains(e.target) && !speedDropdown.contains(e.target)) {
+        closeMenus();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMenus();
+    });
+
+    let worker = null;
+    let audioCtx = null;
+    let sampleRate = 24000;
+    let state = 'idle'; // 'idle' | 'loading' | 'playing' | 'paused'
+    let requestId = 0;
+    let nextStartTime = 0;
+    let activeSources = new Set();
+    let totalSentences = 0;
+    let finishedSentences = 0;
+    let currentSentenceIndex = 0;
+    let synthDone = false;
+
+    function setUI(nextState, statusText, progress) {
+      state = nextState;
+      iconPlay.classList.toggle('hidden', nextState === 'playing' || nextState === 'loading');
+      iconPause.classList.toggle('hidden', nextState !== 'playing');
+      iconSpin.classList.toggle('hidden', nextState !== 'loading');
+      stopBtn.classList.toggle('hidden', nextState === 'idle');
+
+      if (nextState === 'idle') {
+        btnLabel.textContent = '朗读全文';
+      } else if (nextState === 'loading') {
+        btnLabel.textContent = '加载中';
+      } else if (nextState === 'playing') {
+        btnLabel.textContent = '暂停';
+      } else if (nextState === 'paused') {
+        btnLabel.textContent = '继续';
+      }
+
+      if (typeof statusText === 'string') {
+        statusEl.textContent = statusText;
+      }
+
+      if (typeof progress === 'number' && progress >= 0) {
+        progressTrack.classList.remove('hidden');
+        progressBar.style.width = `${Math.min(100, Math.max(0, Math.round(progress * 100)))}%`;
+      } else if (nextState === 'idle') {
+        progressTrack.classList.add('hidden');
+        progressBar.style.width = '0%';
+      }
+    }
+
+    function extractArticleText() {
+      const selector = root.dataset.contentSelector || '#article-content';
+      const title = (root.dataset.title || '').trim();
+      const container = document.querySelector(selector);
+      if (!container) return title;
+
+      const clone = container.cloneNode(true);
+      clone
+        .querySelectorAll('pre, .code-block-wrapper, script, style, svg, img, noscript, iframe, .copy-code-btn')
+        .forEach((el) => el.remove());
+
+      const blockTags = 'h1,h2,h3,h4,h5,h6,p,li,blockquote,tr,hr,br,div';
+      clone.querySelectorAll(blockTags).forEach((el) => {
+        el.insertAdjacentText('beforebegin', '\n');
+        el.insertAdjacentText('afterend', '\n');
+      });
+
+      const raw = (clone.textContent || '')
+        .replace(/https?:\/\/\S+/g, ' ')
+        .replace(/[ \t\f\v]+/g, ' ')
+        .replace(/\n[ \t]*/g, '\n')
+        .replace(/\n{2,}/g, '\n')
+        .trim();
+
+      return title ? `${title}\n${raw}` : raw;
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx || audioCtx.state === 'closed') {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioCtx({ sampleRate });
+      }
+      return audioCtx;
+    }
+
+    function clearScheduledAudio() {
+      for (const src of activeSources) {
+        try {
+          src.onended = null;
+          src.stop();
+          src.disconnect();
+        } catch {}
+      }
+      activeSources.clear();
+      nextStartTime = 0;
+    }
+
+    function stopPlayback(statusText = '端侧 AI 朗读 · mili-tts') {
+      requestId++;
+      if (worker) {
+        worker.postMessage({ type: 'stop' });
+      }
+      clearScheduledAudio();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      totalSentences = 0;
+      finishedSentences = 0;
+      currentSentenceIndex = 0;
+      synthDone = false;
+      setUI('idle', statusText, -1);
+    }
+
+    function ensureWorker() {
+      if (worker) return worker;
+      worker = new Worker('/tts/mili-worker.js', { type: 'module' });
+      worker.onmessage = ({ data }) => {
+        if (!data || !data.type) return;
+
+        if (data.type === 'progress') {
+          if (state === 'loading') {
+            const pct = Math.round((data.done || 0) * 100);
+            setUI('loading', `首次加载语音模型 ${pct}%（加载后自动缓存）`, data.done);
+          }
+          return;
+        }
+
+        if (data.type === 'ready') {
+          if (data.sampleRate) sampleRate = data.sampleRate;
+          if (state === 'loading') {
+            setUI('loading', '正在合成语音…', 1);
+          }
+          return;
+        }
+
+        if (data.id && data.id !== requestId) return;
+
+        if (data.type === 'fetch') {
+          const pct = Math.round((data.done || 0) * 100);
+          setUI('loading', `正在加载音色 ${pct}%`, data.done);
+          return;
+        }
+
+        if (data.type === 'sentences') {
+          totalSentences = data.total || 0;
+          finishedSentences = data.startIndex || 0;
+          currentSentenceIndex = finishedSentences;
+          if (totalSentences === 0) {
+            stopPlayback('未检测到可朗读的文本');
+          } else {
+            const cur = Math.min(totalSentences, finishedSentences + 1);
+            setUI('playing', `正在合成 ${cur} / ${totalSentences}…`, finishedSentences / totalSentences);
+          }
+          return;
+        }
+
+        if (data.type === 'audio') {
+          scheduleAudioChunk(data.audio, data.index, data.total);
+          return;
+        }
+
+        if (data.type === 'done') {
+          synthDone = true;
+          if (activeSources.size === 0 && state !== 'idle') {
+            stopPlayback('朗读完成');
+          }
+          return;
+        }
+
+        if (data.type === 'error') {
+          console.error('[mili-tts]', data.message);
+          stopPlayback(`朗读失败：${data.message || '请稍后重试'}`);
+        }
+      };
+
+      worker.onerror = (err) => {
+        console.error('[mili-tts worker error]', err);
+        stopPlayback('语音引擎初始化失败，请检查网络或浏览器支持');
+      };
+
+      return worker;
+    }
+
+    function scheduleAudioChunk(float32Audio, index, total) {
+      if (!float32Audio || float32Audio.length === 0) {
+        finishedSentences++;
+        return;
+      }
+
+      const ctx = ensureAudioContext();
+      const buffer = ctx.createBuffer(1, float32Audio.length, sampleRate);
+      buffer.copyToChannel(float32Audio, 0);
+
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+
+      const now = ctx.currentTime;
+      const startAt = Math.max(now + 0.03, nextStartTime);
+      nextStartTime = startAt + buffer.duration;
+
+      const myReqId = requestId;
+      activeSources.add(source);
+
+      if (state === 'loading') {
+        const cur = Math.min(total, index + 1);
+        setUI('playing', `正在朗读 ${cur} / ${total}`, cur / Math.max(1, total));
+      }
+
+      source.onended = () => {
+        activeSources.delete(source);
+        if (myReqId !== requestId) return;
+        finishedSentences = Math.max(finishedSentences, index + 1);
+        currentSentenceIndex = finishedSentences;
+        if (finishedSentences < total) {
+          const currentIdx = Math.min(total, finishedSentences + 1);
+          if (state === 'playing') {
+            setUI('playing', `正在朗读 ${currentIdx} / ${total}`, finishedSentences / total);
+          }
+        } else if (synthDone && activeSources.size === 0) {
+          stopPlayback('朗读完成');
+        }
+      };
+
+      source.start(startAt);
+    }
+
+    async function startReading(fromIndex = 0) {
+      const text = extractArticleText();
+      if (!text) {
+        setUI('idle', '当前文章没有可朗读的文本', -1);
+        return;
+      }
+
+      const ctx = ensureAudioContext();
+      if (ctx.state === 'suspended') {
+        await ctx.resume().catch(() => {});
+      }
+
+      clearScheduledAudio();
+      requestId++;
+      finishedSentences = fromIndex;
+      currentSentenceIndex = fromIndex;
+      synthDone = false;
+
+      if (fromIndex > 0 && totalSentences > 0) {
+        const cur = Math.min(totalSentences, fromIndex + 1);
+        setUI('loading', `切换中，从第 ${cur} / ${totalSentences} 句继续…`, fromIndex / totalSentences);
+      } else {
+        totalSentences = 0;
+        setUI('loading', '正在准备语音引擎…', 0.02);
+      }
+
+      const w = ensureWorker();
+      w.postMessage({
+        type: 'speak',
+        id: requestId,
+        text,
+        voice: selectedVoice,
+        speed: selectedSpeed,
+        pitch: 0,
+        startIndex: fromIndex,
+      });
+    }
+
+    toggleBtn.addEventListener('click', async () => {
+      if (state === 'idle') {
+        await startReading(0);
+      } else if (state === 'playing') {
+        if (audioCtx && audioCtx.state === 'running') {
+          await audioCtx.suspend().catch(() => {});
+        }
+        setUI('paused', `已暂停（${Math.min(totalSentences, finishedSentences + 1)} / ${Math.max(1, totalSentences)}）`);
+      } else if (state === 'paused') {
+        if (audioCtx && audioCtx.state === 'suspended') {
+          await audioCtx.resume().catch(() => {});
+        }
+        setUI('playing', `正在朗读 ${Math.min(totalSentences, finishedSentences + 1)} / ${Math.max(1, totalSentences)}`);
+      }
+    });
+
+    stopBtn.addEventListener('click', () => {
+      stopPlayback();
+    });
+
+    voiceOptions.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        const nextVoice = Number(opt.dataset.voice) || 0;
+        closeMenus();
+        if (nextVoice === selectedVoice) return;
+        selectedVoice = nextVoice;
+        renderDropdownState();
+        try {
+          localStorage.setItem(STORAGE_VOICE, String(selectedVoice));
+        } catch {}
+        if (state === 'playing' || state === 'paused' || state === 'loading') {
+          startReading(currentSentenceIndex);
+        }
+      });
+    });
+
+    speedOptions.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        const nextSpeed = Number(opt.dataset.speed) || 1.0;
+        closeMenus();
+        if (nextSpeed === selectedSpeed) return;
+        selectedSpeed = nextSpeed;
+        renderDropdownState();
+        try {
+          localStorage.setItem(STORAGE_SPEED, String(selectedSpeed));
+        } catch {}
+        if (state === 'playing' || state === 'paused' || state === 'loading') {
+          startReading(currentSentenceIndex);
+        }
+      });
+    });
+
+    window.addEventListener('pagehide', () => stopPlayback());
+    document.addEventListener('astro:before-swap', () => stopPlayback());
+  })();
+</script>
